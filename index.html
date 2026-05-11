@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>国际技术经纪人 · 访谈风格自测工具 | Explorer认证辅助</title>
+    <!-- Chart.js CDN 多备选 + 稳定性增强 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- 降级备用：若主流CDN失败，尝试备用源 (不影响题目标题渲染) -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f4f8;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.2rem;
+            color: #1e2a3e;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* 头部卡片 */
+        .hero {
+            background: linear-gradient(135deg, #0b2b3b 0%, #144d5c 100%);
+            color: white;
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        }
+        .hero h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.5rem;
+        }
+        .hero p {
+            opacity: 0.85;
+            font-size: 1rem;
+            max-width: 700px;
+        }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            border-radius: 40px;
+            padding: 0.2rem 1rem;
+            display: inline-block;
+            font-size: 0.8rem;
+            margin-top: 0.8rem;
+        }
+
+        /* 主卡片 */
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            transition: all 0.2s;
+        }
+        .card-header {
+            padding: 1.2rem 2rem;
+            background: #f9fafc;
+            border-bottom: 1px solid #e4e9f0;
+            font-weight: 600;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .dimension-tag {
+            background: #eef2ff;
+            color: #1e4a76;
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .progress-info {
+            font-size: 0.8rem;
+            background: #eef2fa;
+            border-radius: 20px;
+            padding: 0.3rem 1rem;
+            font-weight: 500;
+        }
+        .question-item {
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #edf2f7;
+            transition: background 0.1s;
+        }
+        .question-item:hover {
+            background: #fafcff;
+        }
+        .q-title {
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+            color: #0f2c3d;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            row-gap: 0.8rem;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f8fafd;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #e2e8f0;
+            transition: 0.1s;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .option.selected {
+            background: #e6f0fa;
+            border-color: #2c7da0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        input[type="radio"] {
+            accent-color: #2c7da0;
+            width: 1rem;
+            height: 1rem;
+            margin: 0;
+            cursor: pointer;
+        }
+        label {
+            cursor: pointer;
+            font-weight: 450;
+            color: #1e3a5f;
+        }
+        .btn-group {
+            padding: 1.5rem 2rem;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-top: 1px solid #eef2f8;
+        }
+        .btn {
+            border: none;
+            padding: 0.75rem 1.8rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #eef2f6;
+            color: #1e2a3e;
+        }
+        .btn-primary {
+            background: #136b7c;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .btn-primary:hover {
+            background: #0e5563;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            border: 1px solid #cbd5e1;
+            background: white;
+        }
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+        /* 结果区域 */
+        .results-section {
+            display: none;
+            margin-top: 2rem;
+        }
+        .result-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.1);
+        }
+        .grid-2col {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+        .radar-box {
+            flex: 1.2;
+            min-width: 260px;
+        }
+        .stats-box {
+            flex: 1;
+            background: #f9fbfe;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+        }
+        .dimension-scores {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 1rem 0;
+        }
+        .dim-score {
+            text-align: center;
+            background: white;
+            border-radius: 1rem;
+            padding: 0.5rem;
+            flex: 1;
+            margin: 0 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .profile-badge {
+            background: #eef2ff;
+            border-radius: 2rem;
+            display: inline-block;
+            padding: 0.3rem 1.2rem;
+            font-weight: 700;
+            color: #136b7c;
+            margin: 0.6rem 0;
+        }
+        .warning-text {
+            color: #b45309;
+            background: #fff3e6;
+            padding: 0.6rem 1rem;
+            border-radius: 1rem;
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+        }
+        .training-path {
+            background: #eaf6f0;
+            border-left: 4px solid #2b8c6e;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+        }
+        .fallback-chart-msg {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.75rem;
+            color: #6c7a8a;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .options { gap: 0.7rem; }
+            .option { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+            .question-item { padding: 1rem; }
+        }
+        /* 保证题目区域始终可见 */
+        #questionsContainer {
+            min-height: 300px;
+        }
+        .init-loading {
+            padding: 2rem;
+            text-align: center;
+            color: #4b6b87;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>🎙️ 访谈风格自测工具</h1>
+        <p>基于「国际技术经纪人LEVEL A Explorer」能力模型 · 诊断提问、倾听、边界意识与语言转译四个维度，定位优势盲区，获取专属训练路径。</p>
+        <div class="badge">⏱️ 约10-12分钟 | 基于真实行为选择 | 结果仅用于个性化训练</div>
+    </div>
+
+    <div class="card" id="questionnaireCard">
+        <div class="card-header">
+            <span>📋 自测问卷 (24题)</span>
+            <span class="progress-info" id="answeredCount">0/24 已选</span>
+        </div>
+        <div id="questionsContainer">
+            <div class="init-loading">✨ 加载问卷中，请稍候...</div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-outline" id="resetBtn">⟳ 重置所有选项</button>
+            <button class="btn btn-primary" id="submitBtn">✨ 生成诊断报告</button>
+        </div>
+    </div>
+
+    <div id="resultsArea" class="results-section"></div>
+    <footer>© 国际技术经纪人认证项目 | 内部培训专用 · 基于真实行为诊断，不作为能力唯一评判依据</footer>
+</div>
+
+<script>
+    (function() {
+        // ----------------------------- 完整题库 (与规范严格对齐) ---------------------------------
+        const questions = [
+            // 维度1: 提问质量 Q (题1-6)
+            { id:1, text:"首次接触一位技术专家，了解其研发背景时，您通常会问：", options:["A. \"您的技术达到了什么水平?\"","B. \"您当初为什么要研发这项技术?\"","C. \"您的技术比竞品好在哪里?\"","D. \"您的技术能解决什么问题?\""], dim:"Q"},
+            { id:2, text:"对方回答“我们的效率提升了”，您的下意识追问是：", options:["A. \"提升了多少？有数据吗？\"","B. \"能具体说说是在哪个环节提升的吗？\"","C. \"太好了！这正是我们需要的\"","D. (保持沉默，等待对方补充)"], dim:"Q"},
+            { id:3, text:"为验证需求真实性，您更倾向于问：", options:["A. \"您需要这项技术吗？\"","B. \"如果现在就能用上，您会优先用在哪个场景？\"","C. \"您愿意为它付多少钱？\"","D. \"您之前用什么方案？为什么不满意？\""], dim:"Q"},
+            { id:4, text:"对方提到“流程很复杂”，您会：", options:["A. \"具体哪里复杂？\"","B. \"我理解，很多客户也这么说\"","C. \"我们可以帮您简化\"","D. \"复杂到什么程度？影响业务吗？\""], dim:"Q"},
+            { id:5, text:"访谈进行到一半，您发现对方回答越来越简短，您会：", options:["A. 换一个更具体的问题","B. 问“是不是我问的问题不合适？”","C. 继续按原计划提问","D. 暂停一下，问“您对刚才聊的内容有什么想法？”"], dim:"Q"},
+            { id:6, text:"结束访谈前，您习惯问：", options:["A. \"还有什么我没问到但您想补充的？\"","B. \"您对合作有什么期望？\"","C. \"我们可以下一步怎么推进？\"","D. \"感谢，我会整理后发给您\""], dim:"Q"},
+            // 维度2: 倾听深度 L (题7-12)
+            { id:7, text:"对方说话时突然停顿、眼神回避，您会：", options:["A. 立即换话题，避免尴尬","B. 温和问“这个问题是否不太方便？”","C. 重复刚才的问题，确认对方是否听清","D. 保持沉默3秒，给对方思考空间"], dim:"L"},
+            { id:8, text:"对方说“许可费太低”，您认为最可能的真实原因是：", options:["A. 确实是价格问题，需要提高报价","B. 现金流紧张，希望分期或提成","C. 对技术价值存疑，需要更多验证","D. 担心后续服务支持不足"], dim:"L"},
+            { id:9, text:"访谈中您发现自己一直在：", options:["A. 提问→对方回答→再提问（快速轮转）","B. 提问→倾听→追问→再倾听（有停顿）","C. 介绍自己/资源/方案（输出多于输入）","D. 记笔记，较少互动"], dim:"L"},
+            { id:10, text:"对方提到一个您不熟悉的技术术语，您会：", options:["A. 立即打断问“这是什么意思？”","B. 先记下来，访谈结束后再查","C. 用自己的话复述“您的意思是……对吗？”","D. 假装听懂，避免显得不专业"], dim:"L"},
+            { id:11, text:"对方情绪明显低落（如叹气、语速变慢），您会：", options:["A. 忽略情绪，继续聚焦问题本身","B. 问“您看起来有些困扰，需要休息一下吗？”","C. 转移话题到更轻松的内容","D. 调整提问方式，变得更开放"], dim:"L"},
+            { id:12, text:"访谈结束后，您回顾时最关注：", options:["A. 我问到了所有预设问题","B. 我听到了哪些关键信息和潜在需求","C. 对方对我的印象如何","D. 下一步如何推进"], dim:"L"},
+            // 维度3: 边界意识 B (题13-18)
+            { id:13, text:"对方是军工背景研究人员，您会避免问：", options:["A. \"您的技术可以民用吗?\"","B. \"具体性能参数是多少?\"","C. \"您的研发周期多长？\"","D. \"您的应用场景有哪些？\""], dim:"B"},
+            { id:14, text:"对方提到“数据来源很特殊”，您会：", options:["A. 追问“具体是什么数据？”","B. 问“数据合规方面有什么需要注意的？”","C. 记录为风险点，后续查资料再跟进","D. 绕开数据话题，聚焦技术本身"], dim:"B"},
+            { id:15, text:"对方说“这个细节暂时不能透露”，您会：", options:["A. 尊重并转向其他问题","B. 问“大概什么时候可以透露？”","C. 试探“是不是涉及商业机密？”","D. 记录下来，后续通过其他渠道了解"], dim:"B"},
+            { id:16, text:"访谈涉及跨境技术许可，您最担心踩到的红线是：", options:["A. 询问对方未公开的核心算法参数","B. 承诺无法实现的跨境数据传输方案","C. 未识别目标市场专利适格性风险","D. 过早透露其他客户的敏感信息"], dim:"B"},
+            { id:17, text:"对方主动透露竞争对手的内部信息，您会：", options:["A. 继续追问，获取更多情报","B. 婉拒“这些信息我们不方便讨论”","C. 记录但不回应，后续核实","D. 转移话题，避免卷入"], dim:"B"},
+            { id:18, text:"访谈结束后，对方要求查看您的访谈记录，您会：", options:["A. 立即提供，建立透明度","B. 整理后经内部审核再提供","C. 只提供对方确认过的内容","D. 拒绝，说明记录仅用于内部参考"], dim:"B"},
+            // 维度4: 语言转译 T (题19-24)
+            { id:19, text:"向非技术背景的投资人解释区块链专利，您习惯：", options:["A. 先讲哈希算法、共识机制等原理","B. 用“数字公证员”类比，聚焦解决的信任问题","C. 直接说“这是热门赛道，估值已涨3倍”","D. 避免解释技术，只说“已有3家客户签约”"], dim:"T"},
+            { id:20, text:"向技术专家解释商业需求“用户留存率低”，您会：", options:["A. 直接说“留存率低”","B. 说“用户用一次就不来了”","C. 说“日活下降30%”","D. 说“用户反馈产品不好用”"], dim:"T"},
+            { id:21, text:"对方用大量专业术语，您会：", options:["A. 跟着用术语，显示专业度","B. 用自己的话复述确认“您的意思是……对吗？”","C. 记下来，访谈后查资料理解","D. 请对方用更通俗的语言解释"], dim:"T"},
+            { id:22, text:"跨境访谈中，对方文化背景与您差异较大，您会：", options:["A. 保持原有沟通风格，展现真实性","B. 调整语言和节奏，适应对方习惯","C. 避免深入交流，聚焦事实性问题","D. 请中间人翻译或解释"], dim:"T"},
+            { id:23, text:"对方说“我们的技术很独特”，您会追问：", options:["A. “独特在哪里？”","B. “与现有方案相比，解决了什么新问题？”","C. “有专利保护吗？”","D. “能举个具体例子吗？”"], dim:"T"},
+            { id:24, text:"一次理想访谈结束时，您希望对方的感受是：", options:["A. “他问得很专业，挖到了关键信息”","B. “他帮我理清了自己都没意识到的需求”","C. “他资源很多，下次有需求直接找他”","D. “过程很安全，没有泄露敏感信息”"], dim:"T"}
+        ];
+
+        // 得分映射规则
+        function getScoreByDimAndOption(dim, optionLetter) {
+            const map = {
+                Q: { 'A':2, 'B':4, 'C':1, 'D':3 },
+                L: { 'A':1, 'B':3, 'C':2, 'D':4 },
+                B: { 'A':2, 'B':4, 'C':3, 'D':1 },
+                T: { 'A':1, 'B':4, 'C':2, 'D':3 }
+            };
+            return map[dim]?.[optionLetter] || 0;
+        }
+
+        // 存储用户答案 { letter, score, dim }
+        let userAnswers = new Array(questions.length).fill(null);
+        let chartInstance = null;
+
+        // DOM 元素
+        const questionsContainer = document.getElementById('questionsContainer');
+        const answeredSpan = document.getElementById('answeredCount');
+        const resetBtn = document.getElementById('resetBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultsDiv = document.getElementById('resultsArea');
+
+        // 更新已选计数
+        function updateProgress() {
+            const answered = userAnswers.filter(a => a !== null).length;
+            if (answeredSpan) answeredSpan.innerText = `${answered}/${questions.length} 已选`;
+        }
+
+        // 渲染全部题目 (核心渲染逻辑 确保显示)
+        function renderQuestions() {
+            if (!questionsContainer) return;
+            questionsContainer.innerHTML = '';
+            for (let idx = 0; idx < questions.length; idx++) {
+                const q = questions[idx];
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question-item';
+                qDiv.dataset.qid = q.id;
+                // 标题
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'q-title';
+                titleDiv.innerText = `${q.id}. ${q.text}`;
+                qDiv.appendChild(titleDiv);
+                // 选项区域
+                const optsDiv = document.createElement('div');
+                optsDiv.className = 'options';
+                const letters = ['A', 'B', 'C', 'D'];
+                q.options.forEach((optText, optIdx) => {
+                    const optLetter = letters[optIdx];
+                    const radioId = `q_${q.id}_${optLetter}`;
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    // 高亮已经存在的选项
+                    if (userAnswers[idx] && userAnswers[idx].letter === optLetter) {
+                        optionDiv.classList.add('selected');
+                    }
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `question_${q.id}`;
+                    radio.value = optLetter;
+                    radio.id = radioId;
+                    // 事件处理
+                    radio.addEventListener('change', (e) => {
+                        if (e.target.checked) {
+                            const scoreVal = getScoreByDimAndOption(q.dim, optLetter);
+                            userAnswers[idx] = { letter: optLetter, score: scoreVal, dim: q.dim };
+                            // 高亮更新
+                            const containerOptions = qDiv.querySelectorAll('.option');
+                            containerOptions.forEach(opt => opt.classList.remove('selected'));
+                            optionDiv.classList.add('selected');
+                            updateProgress();
+                        }
+                    });
+                    const label = document.createElement('label');
+                    label.htmlFor = radioId;
+                    label.innerText = optText;
+                    optionDiv.appendChild(radio);
+                    optionDiv.appendChild(label);
+                    optsDiv.appendChild(optionDiv);
+                });
+                qDiv.appendChild(optsDiv);
+                questionsContainer.appendChild(qDiv);
+            }
+            updateProgress();
+        }
+
+        // 重置所有选项
+        function resetAll() {
+            userAnswers.fill(null);
+            renderQuestions();          // 重新渲染清空所有选中
+            if (resultsDiv) resultsDiv.style.display = 'none';
+            if (chartInstance) {
+                chartInstance.destroy();
+                chartInstance = null;
+            }
+        }
+
+        // 计算维度总分
+        function computeScores() {
+            let dimScores = { Q:0, L:0, B:0, T:0 };
+            let answeredAll = true;
+            for (let i = 0; i < questions.length; i++) {
+                const ans = userAnswers[i];
+                if (!ans) { answeredAll = false; continue; }
+                const dim = questions[i].dim;
+                dimScores[dim] += ans.score;
+            }
+            const total = dimScores.Q + dimScores.L + dimScores.B + dimScores.T;
+            return { dimScores, total, answeredAll };
+        }
+
+        function getLevel(score) {
+            if (score >= 16) return 'up';
+            if (score <= 11) return 'down';
+            return 'mid';
+        }
+
+        // 风格画像算法 (基于文档典型组合)
+        function mapProfile(dimScores) {
+            const qLvl = getLevel(dimScores.Q);
+            const lLvl = getLevel(dimScores.L);
+            const bLvl = getLevel(dimScores.B);
+            const tLvl = getLevel(dimScores.T);
+            // 洞察共创者
+            if (qLvl === 'up' && lLvl === 'up' && bLvl === 'up' && tLvl === 'up') 
+                return { name:"洞察共创者", desc:"全面均衡，擅长挖掘深层需求与建立信任，适合独立主导复杂访谈。", focus:"参与高阶案例，担任小组教练，保持多维平衡。" };
+            // 跨界翻译者
+            if (qLvl === 'up' && lLvl === 'up' && bLvl === 'down' && tLvl === 'up')
+                return { name:"跨界翻译者", desc:"桥接能力强，善于在不同领域间转换语言，但边界意识需强化。", focus:"跨境合规案例学习，红线识别演练，敏感信息绕行话术。" };
+            // 技术导向者
+            if (qLvl === 'down' && lLvl === 'down' && bLvl === 'up' && tLvl === 'down')
+                return { name:"技术导向者", desc:"规则意识强，不易踩红线，但提问封闭且倾听不足。", focus:"强制'90秒倾听'训练，角色反转体验，四边访谈清单模板。" };
+            // 商业导向者 / 输出型老手
+            if (qLvl === 'down' && lLvl === 'down' && bLvl === 'down' && tLvl === 'up')
+                return { name:"商业导向者", desc:"语言转换能力强，表达流畅但边界意识弱，易触红线。", focus:"合规红线案例学习，敏感问题绕行话术，访谈中自我监控。" };
+            // 倾听型新手
+            if (qLvl === 'down' && lLvl === 'up' && bLvl === 'up' && tLvl === 'down')
+                return { name:"倾听型新手", desc:"善于捕捉信号，有安全感和共情，但提问质量低无法深挖。", focus:"四边访谈清单模板训练，追问话术库，结构化提问练习。" };
+            // 单向输出者
+            if (qLvl === 'down' && lLvl === 'down' && bLvl === 'down' && tLvl === 'down')
+                return { name:"单向输出者", desc:"信息整理能力尚可，但全面待提升，访谈容易变成单向灌输。", focus:"强制参与基础模块，导师1对1纠偏，完成倾听音频训练。" };
+            // 综合发展型
+            return { name:"综合发展型", desc:"能力分布不均衡，存在明显维度差异，有较大成长空间。", focus:"针对性强化最低分维度训练，参与小组互补练习。" };
+        }
+
+        function getTotalAdvice(total) {
+            if (total >= 70) return { level:"优秀 (70-96分)", path:"加速通道 · 跳过基础模块，直接进入高阶案例实战，担任小组教练辅导待提升学员。", action:"参与实战工作坊，输出最佳实践。" };
+            if (total >= 45) return { level:"良好 (45-69分)", path:"标准路径 · 完整参与2天集训+21天实战，针对凹陷维度额外完成2次专项训练。", action:"每日访谈录音复盘，强化弱维度。" };
+            if (total >= 25) return { level:"待提升 (25-44分)", path:"补强路径 · 课前完成3次“倾听训练音频”学习，课中分配至高分学员组接受示范带动。", action:"重点打磨提问与转译基础，使用清单访谈。" };
+            return { level:"高风险 (0-24分)", path:"重修路径 · 建议暂缓认证，先完成基础沟通能力训练，3个月后重新测评。", action:"预约导师一对一沟通能力筑基。" };
+        }
+
+        // 展示报告(含雷达)
+        function showReport() {
+            const { dimScores, total, answeredAll } = computeScores();
+            if (!answeredAll) {
+                alert(`请完成全部24道题目后再查看报告 (当前已选${userAnswers.filter(a=>a!==null).length}题)`);
+                return;
+            }
+            const profile = mapProfile(dimScores);
+            const totalAdv = getTotalAdvice(total);
+            const dimNames = { Q:"提问质量", L:"倾听深度", B:"边界意识", T:"语言转译" };
+            let minDim = "Q", minVal = 100;
+            for (let [k,v] of Object.entries(dimScores)) {
+                if (v < minVal) { minVal = v; minDim = k; }
+            }
+            const blindSpot = `${dimNames[minDim]} (${minVal}/24分) 相对薄弱`;
+            let blindAdvice = "";
+            if (minDim === "Q") blindAdvice = "封闭式/引导性问题占比可能过高，训练开放式追问及验证性问题设计。";
+            else if (minDim === "L") blindAdvice = "倾听深度不足，容易抢话或忽略非语言信号，建议刻意练习‘沉默3秒’与复述确认。";
+            else if (minDim === "B") blindAdvice = "边界意识风险较高，需强化合规红线案例学习，避免触碰敏感信息。";
+            else blindAdvice = "语言转译能力需提升，多使用类比、对方话语体系沟通，避免术语壁垒。";
+            
+            const radarData = [dimScores.Q, dimScores.L, dimScores.B, dimScores.T];
+            const resultHtml = `
+                <div class="result-card">
+                    <div class="grid-2col">
+                        <div class="radar-box">
+                            <canvas id="radarCanvas" width="400" height="400" style="max-width:100%; height:auto;"></canvas>
+                            <div id="chartFallbackMsg" style="display:none;" class="fallback-chart-msg">⚠️ 图表库未加载，但测评分数已生成，请参考文字得分。</div>
+                            <p style="text-align:center; margin-top:0.5rem; font-size:0.8rem;">★ 雷达图越接近圆形能力越均衡</p>
+                        </div>
+                        <div class="stats-box">
+                            <h3>📊 四维得分</h3>
+                            <div class="dimension-scores">
+                                <div class="dim-score">🗣️ 提问质量<br><strong>${dimScores.Q}</strong>/24</div>
+                                <div class="dim-score">👂 倾听深度<br><strong>${dimScores.L}</strong>/24</div>
+                                <div class="dim-score">🛡️ 边界意识<br><strong>${dimScores.B}</strong>/24</div>
+                                <div class="dim-score">🔄 语言转译<br><strong>${dimScores.T}</strong>/24</div>
+                            </div>
+                            <div>🏆 总分: <strong style="font-size:1.6rem;">${total}</strong> / 96</div>
+                            <div class="profile-badge">🎭 风格画像 · ${profile.name}</div>
+                            <p>${profile.desc}</p>
+                            <div class="warning-text">
+                                ⚠️ 关键盲区：${blindSpot}<br>📌 训练重点：${blindAdvice}
+                            </div>
+                            <div class="training-path">
+                                <strong>📌 ${totalAdv.level}</strong><br>🔹 ${totalAdv.path}<br>🎯 针对性动作：${profile.focus} ${totalAdv.action}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size:0.85rem; background:#F1F5F9; padding:0.8rem; border-radius:1rem;">
+                        💡 建议：结合风格“${profile.name}”与盲区，优先完成“${profile.focus}”。后续训练将推送定制模块。
+                    </div>
+                </div>
+            `;
+            resultsDiv.innerHTML = resultHtml;
+            resultsDiv.style.display = 'block';
+            // 绘制雷达图（若chart可用）
+            const canvas = document.getElementById('radarCanvas');
+            if (canvas && typeof Chart !== 'undefined') {
+                if (chartInstance) chartInstance.destroy();
+                const ctx = canvas.getContext('2d');
+                chartInstance = new Chart(ctx, {
+                    type: 'radar',
+                    data: { labels: ['提问质量', '倾听深度', '边界意识', '语言转译'], datasets: [{ label: '您的得分', data: radarData, backgroundColor: 'rgba(30, 100, 110, 0.2)', borderColor: '#136b7c', borderWidth: 2, pointBackgroundColor: '#0e5563', pointBorderColor: '#fff', pointRadius: 4 }] },
+                    options: { responsive: true, maintainAspectRatio: true, scales: { r: { beginAtZero: true, max: 24, ticks: { stepSize: 6 } } }, plugins: { tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} 分` } } } }
+                });
+            } else {
+                const fallbackDiv = document.getElementById('chartFallbackMsg');
+                if (fallbackDiv) fallbackDiv.style.display = 'block';
+                console.warn("Chart.js未加载，雷达图无法显示但不影响核心测评");
+            }
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 初始化入口：确保DOM完全加载再执行渲染
+        function init() {
+            if (!questionsContainer) {
+                console.error("致命错误: 找不到 questionsContainer 容器，请检查页面结构。");
+                return;
+            }
+            renderQuestions();
+            if (resetBtn) resetBtn.addEventListener('click', resetAll);
+            if (submitBtn) submitBtn.addEventListener('click', showReport);
+        }
+
+        // 等待文档加载完成（确保元素存在）
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    })();
+</script>
+</body>
+</html>
